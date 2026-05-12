@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>מערכת ניהול טיקטים</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background: #f3f4f6; padding: 16px; margin: 0; }
+        h1 { font-size: 1.5rem; margin: 0 0 16px; }
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+        @media (min-width: 768px) {
+            .stats { grid-template-columns: repeat(4, 1fr); }
+        }
+        .stat { color: #fff; padding: 16px; border-radius: 8px; }
+        .stat .label { font-size: 0.85rem; opacity: 0.95; }
+        .stat .num { font-size: 1.75rem; font-weight: bold; }
+        .bg-total { background: #475569; }
+        .bg-open { background: #16a34a; }
+        .bg-progress { background: #d97706; }
+        .bg-closed { background: #6b7280; }
+        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-width: 640px; margin-bottom: 16px; }
+        .form-group { margin-bottom: 14px; display: flex; flex-direction: column; }
+        label { font-weight: 600; margin-bottom: 6px; }
+        input, select, textarea { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; }
+        button.primary { background: #2563eb; color: #fff; border: none; padding: 10px 16px; cursor: pointer; border-radius: 6px; font-weight: 600; }
+        button.primary:hover { background: #1d4ed8; }
+        button.small { background: #64748b; color: #fff; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; font-size: 0.85rem; }
+        button.small:hover { background: #475569; }
+        button.danger { background: #dc2626; color: #fff; border: none; padding: 6px 10px; cursor: pointer; border-radius: 4px; font-size: 0.85rem; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: start; }
+        th { background: #f3f4f6; font-weight: 600; }
+        .muted { color: #6b7280; font-size: 0.9rem; }
+        #msg { margin: 12px 0; padding: 10px; border-radius: 6px; display: none; }
+        #msg.err { background: #fee2e2; color: #991b1b; display: block; }
+        #msg.ok { background: #dcfce7; color: #166534; display: block; }
+    </style>
+</head>
+<body>
+
+<h1>מערכת טיקטים</h1>
+
+<div id="msg" role="status"></div>
+
+<div class="stats" id="statsRow" aria-label="סיכום טיקטים">
+    <div class="stat bg-total"><div class="label">סה״כ</div><div class="num" id="stTotal">0</div></div>
+    <div class="stat bg-open"><div class="label">פתוחים</div><div class="num" id="stOpen">0</div></div>
+    <div class="stat bg-progress"><div class="label">בביצוע</div><div class="num" id="stProgress">0</div></div>
+    <div class="stat bg-closed"><div class="label">סגורים</div><div class="num" id="stClosed">0</div></div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0">יצירת טיקט</h3>
+
+    <div class="form-group">
+        <label for="title">כותרת</label>
+        <input type="text" id="title" placeholder="נושא הטיקט" autocomplete="off">
+    </div>
+
+    <div class="form-group">
+        <label for="description">תיאור</label>
+        <textarea id="description" rows="4" placeholder="תיאור מפורט..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="status">סטטוס</label>
+        <select id="status">
+            <option value="open">פתוח</option>
+            <option value="in_progress">בביצוע</option>
+            <option value="closed">סגור</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="priority">עדיפות</label>
+        <select id="priority">
+            <option value="low">נמוכה</option>
+            <option value="medium" selected>בינונית</option>
+            <option value="high">גבוהה</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="assigned_user_id">משתמש משוייך</label>
+        <select id="assigned_user_id">
+            <option value="">לא משויך</option>
+        </select>
+    </div>
+
+    <button type="button" class="primary" id="btnCreate">שמור טיקט</button>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>כותרת</th>
+            <th>סטטוס</th>
+            <th>עדיפות</th>
+            <th>פעולות</th>
+        </tr>
+    </thead>
+    <tbody id="ticketsBody"></tbody>
+</table>
+
+<script src="app.js"></script>
+</body>
+</html>
