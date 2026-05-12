@@ -122,107 +122,13 @@ homework/
 | `DELETE` | `/api/tickets/{id}` | Delete ticket       |
 | `GET`    | `/api/tickets-open` | Get open tickets    |
 
-
-## Usage Examples (Postman)
-
-### Create a User
-
-**POST** `http://127.0.0.1:8000/api/users`
-
-```json
-{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "password": "password123"
-}
-```
-
-Response:
-
-```json
-{
-    "id": 1,
-    "name": "John Doe",
-    "email": "john@example.com",
-    "created_at": "2026-05-11T12:00:00.000000Z"
-}
-```
-
-### Create a Ticket
-
-**POST** `http://127.0.0.1:8000/api/tickets`
-
-```json
-{
-    "title": "Fix login bug",
-    "description": "Users cannot log in with email",
-    "status": "open",
-    "priority": "high",
-    "assigned_user_id": 1
-}
-```
-
-**Note:** All fields are required:
-
-- `title` - Short description (max 255 characters)
-- `description` - Detailed description
-- `status` - One of: `open`, `in_progress`, `closed` (default: `open`)
-- `priority` - One of: `low`, `medium`, `high` (default: `medium`)
-- `assigned_user_id` - Optional, must be an existing user ID
-
-## Database Schema
-
-### Users Table
-
-```sql
-CREATE TABLE users (
-    id BIGINT PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    email_verified_at DATETIME NULL,
-    remember_token VARCHAR(100) NULL,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP
-)
-```
-
-### Tickets Table
-
-```sql
-CREATE TABLE tickets (
-    id BIGINT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    description TEXT NOT NULL,
-    status ENUM('open', 'in_progress', 'closed') DEFAULT 'open',
-    priority ENUM('low', 'medium', 'high') DEFAULT 'medium',
-    assigned_user_id BIGINT NULL,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (assigned_user_id) REFERENCES users(id) ON DELETE SET NULL
-)
-```
-
-## Key Features
-
-- **RESTful API** - Standard HTTP methods with proper status codes
-- **Eloquent ORM** - Type-safe database queries
-- **Request Validation** - Automatic input validation and error responses
-- **API Resources** - Consistent JSON response formatting
-- **Sanctum Authentication** - Token-based API security (configured, ready to use)
-- **SQL Server Support** - Production-ready database
-- **Migrations** - Version-controlled database schema
-
-## חלק א': פתיחה מחדש אוטומטית לטיקטים בעדיפות גבוהה (מעל 48 שעות)
-
-הלוגיקה של המבחן (טיקטים ב־`priority = high` ובסטטוס `in_progress` שלא עודכנו מעל 48 שעות — חוזרים ל־`open`) ממומשת בפקודת Artisan `**app:reopen-high-priority-ticket`** (`[app/Console/Commands/ReopenHighPriorityTicket.php](app/Console/Commands/ReopenHighPriorityTicket.php)`). ב־`[routes/console.php](routes/console.php)` הפקודה רשומה ב־Scheduler (כרגע `**hourly()**` — כל שעה).
+**פתיחה מחדש אוטומטית לטיקטים בעדיפות גבוהה (מעל 48 שעות)**
+הלוגיקה של המבחן (טיקטים ב־`priority = high` ובסטטוס `in_progress` שלא עודכנו מעל 48 שעות — חוזרים ל־`open`) ממומשת בפקודת Artisan `**app:reopen-high-priority-ticket`** (`[app/Console/Commands/ReopenHighPriorityTicket.php](app/Console/Commands/ReopenHighPriorityTicket.php)`). ב־`[routes/console.php](routes/console.php)` הפקודה רשומה ב־Scheduler (כרגע `**hourly()`** — כל שעה).
 
 **הפעלה אוטומטית ברקע:**
 
-- **פיתוח:** להריץ `php artisan schedule:work` כדי שה־Scheduler יריץ משימות מתוזמנות במחשב המקומי.
-- **פרודקשן:** להגדיר ב־cron קריאה **כל דקה** ל־`php artisan schedule:run` (כמתואר בתיעוד Laravel). Laravel יפעיל את הפקודה רק כשהגיע תורה לפי ההגדרה (למשל שעתית).
+להריץ `php artisan schedule:work` כדי שה־Scheduler יריץ משימות מתוזמנות במחשב המקומי.
 
-בלי להריץ את ה־Scheduler, הקוד והפקודה קיימים וניתן להריץ ידנית `php artisan app:reopen-high-priority-ticket` — אבל **לא תתבצע פתיחה מחדש אוטומטית ברקע**.
 
 ## שאילתא מורכבת - דוח משתמשים עם סטטיסטיקות דוחות
 
@@ -339,15 +245,17 @@ return Ticket::where('status', 'open')->get();
 3. הגדרת `.env` (העתק מ־`.env.example`) והרצת `php artisan key:generate` אם צריך
 4. `php artisan migrate`
 
-**דרך אחת (מומלץ לפיתוח):** `composer run dev` — מריץ בין השאר את שרת Laravel, את Vite (`npm run dev`) ושירותים נוספים לפי `[composer.json](composer.json)`.
+**דרך אחת (מומלץ):** `composer run dev` — מריץ בין השאר את שרת Laravel, את Vite (`npm run dev`) ושירותים נוספים לפי `[composer.json](composer.json)`.
 
-**דרך חלופית:** שני טרמינלים — `php artisan serve` ו־`npm run dev`. לפתוח בדפדפן את כתובת שרת Laravel (למשל `http://127.0.0.1:8000`). נקודת הכניסה ל־SPA היא `[resources/views/welcome.blade.php](resources/views/welcome.blade.php)` (עם `@vite` ל־`resources/js/app.jsx`); ב־`[routes/web.php](routes/web.php)` הנתיב `/` מחזיר את התצוגה הזו.
+**דרך חלופית:** שני טרמינלים — `php artisan serve` ו־`npm run dev`.
 
-**דף סטטי (`public/index.html`):** אפשר לפתוח `http://127.0.0.1:8000/index.html` בזמן ששרת Laravel רץ — אותו origin כך שכתובות יחסיות ל־`/api` עובדות מול ה־API.
+**דף סטטי (`public/index.html`):** אפשר לפתוח `http://127.0.0.1:8000/index.html` 
 
 ## בונוס:
 
-מימוש צד לקוח בreactjs
+### מימוש צד לקוח ב reactjs
+
+
 
 ## License
 
